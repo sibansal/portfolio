@@ -9,20 +9,26 @@ const metrics = [
   { value: '30%', label: 'Faster frontend delivery via reusable systems' },
 ]
 
-export default function Hero() {
+export default function Hero({ onOpenConsole }) {
   return (
     <section id="home" className="py-24 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center scroll-mt-10">
       {/* Left */}
       <FadeIn>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent-500/10 border border-accent-500/20 text-sm font-medium text-accent-400 mb-6 font-mono overflow-hidden">
-          <Terminal className="w-4 h-4 shrink-0" />
+        <button
+          type="button"
+          onClick={onOpenConsole}
+          className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-accent-500/10 border border-accent-500/20 text-sm font-medium text-accent-400 mb-6 font-mono overflow-hidden hover:bg-accent-500/20 hover:border-accent-400 hover:shadow-[0_0_24px_rgba(83,142,151,0.35)] transition-all cursor-pointer group text-left relative focus:outline-none focus:ring-2 focus:ring-primary/50"
+          title="Click to launch interactive CLI console"
+          aria-label="Open interactive command line console"
+        >
+          <Terminal className="w-4 h-4 shrink-0 text-accent-400 group-hover:text-white transition-colors" />
           <div className="flex items-center whitespace-nowrap">
             <span className="overflow-hidden animate-typing inline-block">
               ~ / roles / rd-focused-engineer
             </span>
             <span className="animate-cursor ml-0.5">_</span>
           </div>
-        </div>
+        </button>
 
         <h1 className="text-5xl sm:text-6xl font-bold tracking-tight mb-6 text-white leading-[1.1]">
           R&D-Focused<br />

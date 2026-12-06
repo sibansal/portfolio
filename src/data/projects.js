@@ -1,5 +1,22 @@
 export const projects = [
   {
+    title: 'Chitchat — Conversational AI & Image Companion',
+    source: 'Open Source',
+    desc: 'Full-stack TypeScript AI companion platform pairing real-time SSE text streaming, cross-turn memory, and safety guardrails with live Draw Things gRPC latent photo previews across dual WhatsApp Dark and Apple HIG Liquid Glass themes.',
+    focus: ['AI Companion', 'Real-Time Streaming', 'gRPC Media', 'Full-Stack'],
+    tech: ['React 19', 'TypeScript', 'Express 5', 'PostgreSQL 17', 'gRPC', 'FlatBuffers', 'Docker'],
+    problem: 'Conversational AI apps often lack cohesive multi-turn memory, strict age-appropriate guardrails, ephemeral privacy controls, and low-latency visual feedback during image generation.',
+    approach: 'Built a containerized React 19, Express 5, and PostgreSQL 17 platform with UTF-16-safe memory summarization, two-tier minor protection guardrails, and Draw Things gRPC latent previews decoded via fpzip WASM.',
+    achievements: [
+      'Real-time SSE chat streaming paired with live Draw Things gRPC + fpzip WASM latent photo previews',
+      'Two-tier safety guardrails with zero-reply under-18 isolation and ephemeral Private Mode',
+      'Hot-swappable multi-provider AI registry (LM Studio, OpenAI SSE, Draw Things) & dual themes',
+    ],
+    live_link: 'https://chitchat.sibansal.dev/',
+    code_link: 'https://github.com/sibansal/chitchat',
+    case_study_link: '',
+  },
+  {
     title: 'OneSync — macOS OneDrive Mirror',
     source: 'Open Source',
     desc: 'High-performance macOS Apple Silicon desktop app that mirrors OneDrive to external storage with atomic safety, zero cloud deletion risk, and drive-portable SQLite state tracking.',

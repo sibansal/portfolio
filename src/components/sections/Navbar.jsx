@@ -98,8 +98,8 @@ export default function Navbar() {
             onClick={() => setIsOpen(false)}
             className="text-base sm:text-lg font-bold text-white flex items-center gap-2.5 group"
           >
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-black text-sm shadow-sm group-hover:bg-accent-500 transition-colors">
-              SB
+            <div className="w-8 h-8 bg-primary rounded-lg flex items-end justify-center overflow-hidden shadow-sm group-hover:bg-accent-500 transition-colors">
+              <img src="/favicon.svg" alt="" width={32} height={32} className="w-full h-full" />
             </div>
             <span className="tracking-tight whitespace-nowrap">Simran Bansal</span>
           </a>

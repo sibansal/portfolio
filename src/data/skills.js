@@ -22,6 +22,6 @@ export const skillGroups = [
   {
     title: 'Engineering Tools',
     category: 'Dev Tools & Observability',
-    skills: 'Git, Grafana, LaTeX, Jira, Nginx, Cucumber',
+    skills: 'Git, Claude Code, Antigravity, Grafana, LaTeX, Jira, Nginx, Cucumber',
   },
 ]

@@ -16,6 +16,9 @@ import { projects } from '@/data/projects'
 import { experiences } from '@/data/experience'
 import { skillGroups } from '@/data/skills'
 import { explorationAreas } from '@/data/areasOfExploration'
+import { track } from '@/game/track'
+import { getState as getGameState, setPref as setGamePref } from '@/game/store'
+import { ACHIEVEMENTS, SECTIONS, levelFor } from '@/game/achievements'
 
 const VIRTUAL_FILES = {
   'README.md': `# Simran Bansal — Portfolio CLI\nR&D-Focused Full-Stack Engineer building scalable AI-driven systems and automation infrastructure.\nRun 'help' to see all interactive commands.`,
@@ -44,6 +47,7 @@ const QUICK_COMMANDS = [
   'areas',
   'metrics',
   'contact',
+  'achievements',
   'neofetch',
   'clear',
   'exit',
@@ -163,6 +167,7 @@ export default function InteractiveConsole({ isOpen, onClose }) {
     const args = trimmed.split(/\s+/)
     const command = args[0].toLowerCase()
     const param = args.slice(1).join(' ')
+    track('console_cmd', { command })
 
     // Add to command history buffer for arrow-up / arrow-down
     setCmdHistory((prev) => [...prev, trimmed])
@@ -223,6 +228,14 @@ export default function InteractiveConsole({ isOpen, onClose }) {
               <div>
                 <span className="text-primary font-bold inline-block w-28">goto &lt;sec&gt;</span>
                 <span className="text-slate-300">Scroll site to section (e.g. goto projects)</span>
+              </div>
+              <div>
+                <span className="text-primary font-bold inline-block w-28">achievements</span>
+                <span className="text-slate-300">Your XP, level & unlocked achievements</span>
+              </div>
+              <div>
+                <span className="text-primary font-bold inline-block w-28">doodle</span>
+                <span className="text-slate-300">Bring back the doodle companion</span>
               </div>
               <div>
                 <span className="text-primary font-bold inline-block w-28">neofetch</span>
@@ -713,6 +726,41 @@ export default function InteractiveConsole({ isOpen, onClose }) {
             ))}
           </div>
         )
+        break
+
+      case 'achievements':
+      case 'xp':
+      case 'trophies': {
+        const g = getGameState()
+        const lv = levelFor(g.xp)
+        output = (
+          <div className="space-y-2 font-mono text-xs sm:text-sm">
+            <div className="text-accent-300 font-semibold border-b border-white/10 pb-1">
+              Lv{lv.level} {lv.name} · {g.xp} XP{lv.next ? ` · next level at ${lv.next} XP` : ' · max level'}
+            </div>
+            <div className="text-slate-400 text-xs">
+              Sections explored: {g.sections.length}/{SECTIONS.length}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+              {ACHIEVEMENTS.map((a) => {
+                const got = Boolean(g.unlocked[a.id])
+                const hidden = a.secret && !got
+                return (
+                  <div key={a.id} className={got ? 'text-emerald-400' : 'text-slate-500'}>
+                    [{got ? 'x' : ' '}] {hidden ? '??? (secret)' : a.name}{' '}
+                    <span className="text-slate-500">+{a.xp}</span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )
+        break
+      }
+
+      case 'doodle':
+        setGamePref({ minimized: false })
+        output = <div className="font-mono text-xs text-emerald-400">Doodle is back in the bottom-right corner. Go poke it.</div>
         break
 
       default:

@@ -3,6 +3,7 @@ import FadeIn from '@/components/ui/FadeIn'
 import SectionHeading from '@/components/ui/SectionHeading'
 import Tag from '@/components/ui/Tag'
 import { projects } from '@/data/projects'
+import { track } from '@/game/track'
 import { ArrowUpRight, TrendingUp, Lock, ExternalLink, Github, ChevronDown, ChevronUp } from 'lucide-react'
 
 export default function Projects() {
@@ -129,7 +130,10 @@ export default function Projects() {
         <div className="flex justify-center mt-10">
           <button
             type="button"
-            onClick={() => setShowAll(!showAll)}
+            onClick={() => {
+              if (!showAll) track('projects_all')
+              setShowAll(!showAll)
+            }}
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs font-mono font-medium hover:border-primary/60 hover:text-white transition-all shadow-sm group"
           >
             {showAll ? (

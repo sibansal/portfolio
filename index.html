@@ -15,7 +15,42 @@
 </head>
 
 <body class="bg-bg text-slate-100 antialiased selection:bg-primary selection:text-white">
-  <div id="root"></div>
+  <div id="root">
+    <!-- Skeleton shown until the app mounts (React replaces it) -->
+    <style>
+      body{background:#061316;margin:0}
+      .sk-page{max-width:72rem;margin:0 auto;padding:0 1.5rem}
+      .sk{background:linear-gradient(90deg,rgba(148,163,184,.06) 25%,rgba(148,163,184,.14) 50%,rgba(148,163,184,.06) 75%);background-size:200% 100%;animation:sk 1.4s ease-in-out infinite;border-radius:8px}
+      @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+      @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+      .sk-nav{max-width:56rem;height:58px;margin:12px auto 0;border-radius:16px;border:1px solid rgba(30,41,59,.8)}
+      .sk-hero{display:grid;gap:4rem;padding:7rem 0 6rem;align-items:center}
+      .sk-pill{width:16rem;height:32px;border-radius:999px;margin-bottom:1.5rem;max-width:100%}
+      .sk-h1{height:3rem;width:85%;margin-bottom:.75rem}
+      .sk-p{height:1rem;margin-top:.9rem}
+      .sk-row{display:flex;gap:1rem;margin-top:2rem}
+      .sk-btn{width:9.5rem;height:3rem;border-radius:12px}
+      .sk-card{width:100%;max-width:415px;height:465px;border-radius:18px;margin:0 auto}
+      @media (min-width:1024px){.sk-hero{grid-template-columns:1fr 1fr}.sk-card{margin:0 0 0 auto}}
+    </style>
+    <div aria-hidden="true">
+      <div class="sk-page"><div class="sk sk-nav"></div></div>
+      <div class="sk-page">
+        <div class="sk-hero">
+          <div>
+            <div class="sk sk-pill"></div>
+            <div class="sk sk-h1"></div>
+            <div class="sk sk-h1" style="width:65%"></div>
+            <div class="sk sk-p"></div>
+            <div class="sk sk-p" style="width:90%"></div>
+            <div class="sk sk-p" style="width:55%"></div>
+            <div class="sk-row"><div class="sk sk-btn"></div><div class="sk sk-btn"></div></div>
+          </div>
+          <div class="sk sk-card"></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

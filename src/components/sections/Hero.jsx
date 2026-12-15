@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ArrowRight, BookOpen, Terminal, Code2 } from 'lucide-react'
 import FadeIn from '@/components/ui/FadeIn'
 import TiltCard from '@/components/ui/TiltCard'
@@ -10,6 +11,8 @@ const metrics = [
 ]
 
 export default function Hero({ onOpenConsole }) {
+  const [portraitLoaded, setPortraitLoaded] = useState(false)
+
   return (
     <section id="home" className="py-24 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center scroll-mt-10">
       {/* Left */}
@@ -101,13 +104,13 @@ export default function Hero({ onOpenConsole }) {
 
             {/* Portrait — dominant hero element, ~87% card width */}
             <div
-              className="relative z-10 overflow-hidden"
+              className={`relative z-10 overflow-hidden ${portraitLoaded ? '' : 'skeleton'}`}
               style={{
                 // margin: '0 27px 10px 27px',
                 height: '375px',
                 // borderRadius: '15px',
                 border: '1px solid rgba(32,160,160,0.35)',
-                background: '#0a1520',
+                backgroundColor: '#0a1520',
                 flexShrink: 0,
               }}
             >
@@ -118,7 +121,11 @@ export default function Hero({ onOpenConsole }) {
                 height={800}
                 decoding="async"
                 fetchpriority="high"
+                ref={(img) => img?.complete && img.naturalWidth && !portraitLoaded && setPortraitLoaded(true)}
+                onLoad={() => setPortraitLoaded(true)}
                 style={{
+                  opacity: portraitLoaded ? 1 : 0,
+                  transition: 'opacity .4s ease-out',
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',

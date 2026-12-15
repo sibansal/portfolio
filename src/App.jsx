@@ -11,17 +11,36 @@ import About from '@/components/sections/About'
 import Contact from '@/components/sections/Contact'
 import Footer from '@/components/sections/Footer'
 import BgGlow from '@/components/ui/BgGlow'
+import ConsoleSkeleton from '@/components/ui/ConsoleSkeleton'
+import { track } from '@/game/track'
 
 // Loaded on first open so the console stays out of the initial bundle
 const InteractiveConsole = lazy(() => import('@/components/ui/InteractiveConsole'))
+// Doodle + achievements load once the browser is idle, after first paint
+const GameLayer = lazy(() => import('@/game/GameLayer'))
 
 export default function App() {
   const [isConsoleOpen, setIsConsoleOpen] = useState(false)
   const [consoleLoaded, setConsoleLoaded] = useState(false)
 
+  const [gameReady, setGameReady] = useState(false)
+
   useEffect(() => {
-    if (isConsoleOpen) setConsoleLoaded(true)
+    if (isConsoleOpen) {
+      setConsoleLoaded(true)
+      track('console_open')
+    }
   }, [isConsoleOpen])
+
+  useEffect(() => {
+    const start = () => setGameReady(true)
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(start, { timeout: 2500 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const t = setTimeout(start, 1200)
+    return () => clearTimeout(t)
+  }, [])
 
   // Listen for ` or ~ key to toggle the console
   useEffect(() => {
@@ -59,11 +78,16 @@ export default function App() {
         <Footer />
       </div>
       {consoleLoaded && (
-        <Suspense fallback={null}>
+        <Suspense fallback={isConsoleOpen ? <ConsoleSkeleton /> : null}>
           <InteractiveConsole
             isOpen={isConsoleOpen}
             onClose={() => setIsConsoleOpen(false)}
           />
+        </Suspense>
+      )}
+      {gameReady && (
+        <Suspense fallback={null}>
+          <GameLayer />
         </Suspense>
       )}
     </div>

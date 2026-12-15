@@ -5,9 +5,78 @@
 @layer base {
   html { scroll-behavior: smooth; }
   body { background-color: #061316; }
+
+  /* Visible focus for keyboard and TV-remote navigation */
+  :focus-visible {
+    outline: 2px solid #79AAB2;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* TVs and very large screens: scale the whole layout up so it reads from a distance */
+  @media (min-width: 2000px) { html { zoom: 1.25; } }
+  @media (min-width: 2560px) { html { zoom: 1.5; } }
+  @media (min-width: 3400px) { html { zoom: 2; } }
 }
 
 @layer utilities {
   .perspective-1000 { perspective: 1000px; }
   .preserve-3d      { transform-style: preserve-3d; }
+}
+
+/* Skeleton shimmer */
+.skeleton {
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.06) 25%, rgba(148, 163, 184, 0.14) 50%, rgba(148, 163, 184, 0.06) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+/* Doodle: outlines draw themselves, fills fade in */
+.doodle-draw .ink {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+  animation: doodle-draw 1s ease-out forwards, doodle-fill 0.45s 0.65s ease-out forwards;
+}
+@keyframes doodle-draw { to { stroke-dashoffset: 0; } }
+@keyframes doodle-fill { to { fill-opacity: 1; } }
+
+.doodle-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: doodle-blink 4.8s infinite;
+}
+@keyframes doodle-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96%           { transform: scaleY(0.1); }
+}
+
+.doodle-float { animation: doodle-float 2.4s ease-in-out infinite alternate; }
+.doodle-float-fast { animation-duration: 0.5s; }
+@keyframes doodle-float { to { transform: translateY(-3px); } }
+
+.pixel-burst {
+  margin: -3px 0 0 -3px;
+  animation: pixel-burst 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes pixel-burst {
+  from { transform: translate(0, 0) rotate(0); opacity: 1; }
+  to   { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; }
+}
+
+.xp-float { animation: xp-float 1.2s ease-out forwards; }
+@keyframes xp-float {
+  from { opacity: 0; transform: translate(-50%, 4px); }
+  20%  { opacity: 1; }
+  to   { opacity: 0; transform: translate(-50%, -30px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .doodle-blink, .doodle-float, .xp-float { animation: none; }
+  .doodle-draw .ink { animation: none; stroke-dashoffset: 0; fill-opacity: 1; }
+  .pixel-burst { display: none; }
 }

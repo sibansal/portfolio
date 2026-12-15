@@ -69,12 +69,12 @@ export default function Hero({ onOpenConsole }) {
 
       {/* Right — Profile Card */}
       <FadeIn delay={0.15} className="flex justify-center lg:justify-end">
-        <TiltCard>
-          {/* Card: fixed width ~415px, flex-col, no padding so strip can bleed to edges */}
+        <TiltCard className="w-full max-w-[415px]">
+          {/* Card: up to 415px wide (shrinks on narrow screens), flex-col, no padding so strip can bleed to edges */}
           <div
             className="relative flex flex-col rounded-[18px] overflow-hidden group shadow-[0_20px_60px_-10px_rgba(132,190,194,0.25)]"
             style={{
-              width: '415px',
+              width: '100%',
               background: '#080e1a',
               border: '1px solid rgba(32,160,160,0.35)',
             }}
@@ -84,7 +84,7 @@ export default function Hero({ onOpenConsole }) {
             {/* Top pill — tight padding above portrait */}
             <div className="relative flex justify-center">
               <span
-                className="text-[11px] font-mono px-3 rounded-full mt-1"
+                className="text-[10px] sm:text-[11px] font-mono px-2.5 sm:px-3 rounded-full mt-1 whitespace-nowrap"
                 style={{
                   color: '#7ecece',
                   background: 'rgba(8,22,36,0.85)',
@@ -112,8 +112,12 @@ export default function Hero({ onOpenConsole }) {
               }}
             >
               <img
-                src="/simran-bansal-dp.png"
+                src="/simran-bansal-dp.svg"
                 alt="Simran Bansal"
+                width={800}
+                height={800}
+                decoding="async"
+                fetchpriority="high"
                 style={{
                   width: '100%',
                   height: '100%',

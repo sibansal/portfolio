@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, lazy, Suspense } from 'react'
 import Navbar from '@/components/sections/Navbar'
 import Hero from '@/components/sections/Hero'
 import Companies from '@/components/sections/Companies'
@@ -11,10 +11,17 @@ import About from '@/components/sections/About'
 import Contact from '@/components/sections/Contact'
 import Footer from '@/components/sections/Footer'
 import BgGlow from '@/components/ui/BgGlow'
-import InteractiveConsole from '@/components/ui/InteractiveConsole'
+
+// Loaded on first open so the console stays out of the initial bundle
+const InteractiveConsole = lazy(() => import('@/components/ui/InteractiveConsole'))
 
 export default function App() {
   const [isConsoleOpen, setIsConsoleOpen] = useState(false)
+  const [consoleLoaded, setConsoleLoaded] = useState(false)
+
+  useEffect(() => {
+    if (isConsoleOpen) setConsoleLoaded(true)
+  }, [isConsoleOpen])
 
   // Listen for ` or ~ key to toggle the console
   useEffect(() => {
@@ -51,10 +58,14 @@ export default function App() {
         </main>
         <Footer />
       </div>
-      <InteractiveConsole
-        isOpen={isConsoleOpen}
-        onClose={() => setIsConsoleOpen(false)}
-      />
+      {consoleLoaded && (
+        <Suspense fallback={null}>
+          <InteractiveConsole
+            isOpen={isConsoleOpen}
+            onClose={() => setIsConsoleOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

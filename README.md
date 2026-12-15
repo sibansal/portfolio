@@ -213,7 +213,10 @@ The `CNAME` file is automatically generated during deployment.
 ├── postcss.config.js
 ├── public
 │   ├── Simran_Bansal-SDE-III.pdf
-│   └── simran-bansal-dp.png
+│   ├── apple-touch-icon.png
+│   ├── favicon-32.png
+│   ├── favicon.svg
+│   └── simran-bansal-dp.svg
 ├── src
 │   ├── App.jsx
 │   ├── components

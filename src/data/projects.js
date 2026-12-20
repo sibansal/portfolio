@@ -1,5 +1,23 @@
 export const projects = [
   {
+    title: 'Imposter — macOS Storage & Memory Analyzer',
+    source: 'Open Source',
+    desc: 'Native Rust desktop app for Apple Silicon Macs that scans the disk in parallel, sorts every byte into 24 categories, rates how risky each item is to delete, and shows a live RAM breakdown.',
+    focus: ['Desktop App', 'Systems Engineering', 'Apple Silicon', 'Data Safety'],
+    tech: ['Rust', 'egui', 'rayon', 'sysinfo', 'macOS'],
+    problem: 'Disk cleaners on macOS hide where space actually goes and rarely say what is safe to delete, so caches, build artifacts and Docker images pile up next to data that must never be removed.',
+    approach: 'Built a Rust + egui app with a rayon-parallel scanner, path-based category rules, per-item risk ratings that roll up to folders, a squarified treemap, and a background RAM monitor built on vm_stat, sysctl and sysinfo.',
+    achievements: [
+      'Five-level risk ratings (Safe → Protected), with Photos libraries and Keychains locked against deletion',
+      'Zoomable Space Map treemap, top 3,000 largest files and 24 explained categories',
+      'Live memory view: pressure, swap, history and top processes marked safe to quit or part of macOS',
+    ],
+    live_link: 'https://imposter.sibansal.dev/',
+    code_link: 'https://github.com/sibansal/imposter',
+    releases_link: 'https://github.com/sibansal/imposter/releases',
+    case_study_link: '',
+  },
+  {
     title: 'Chitchat — Conversational AI & Image Companion',
     source: 'Open Source',
     desc: 'Full-stack TypeScript AI companion platform pairing real-time SSE text streaming, cross-turn memory, and safety guardrails with live Draw Things gRPC latent photo previews across dual WhatsApp Dark and Apple HIG Liquid Glass themes.',

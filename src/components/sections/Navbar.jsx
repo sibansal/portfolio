@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Menu, X, ArrowRight, ExternalLink } from 'lucide-react'
+import { Menu, X, ArrowRight, ExternalLink, Globe } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 const links = [
@@ -11,7 +11,7 @@ const links = [
   { label: 'About',      href: '#about' },
 ]
 
-export default function Navbar() {
+export default function Navbar({ onViewWorld }) {
   const [isOpen, setIsOpen] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
   const timerRef = useRef(null)
@@ -90,8 +90,8 @@ export default function Navbar() {
           isVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
         }`}
       >
-        <div className="max-w-4xl mx-auto rounded-2xl border border-slate-800/80 bg-bg/90 backdrop-blur-xl shadow-2xl px-4 sm:px-6 py-2.5 md:py-3 pointer-events-auto relative">
-        <nav className="flex justify-between items-center">
+        <div className="max-w-5xl mx-auto rounded-2xl border border-slate-800/80 bg-bg/90 backdrop-blur-xl shadow-2xl px-4 sm:px-6 py-2.5 md:py-3 pointer-events-auto relative">
+        <nav className="flex justify-between items-center gap-4">
           {/* Brand Logo */}
           <a
             href="#home"
@@ -119,12 +119,21 @@ export default function Navbar() {
           </div>
 
           {/* Desktop CTA */}
+          <div className="hidden lg:flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onViewWorld}
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-primary/50 text-accent-300 text-sm font-medium whitespace-nowrap hover:bg-primary/15 hover:text-white transition-colors"
+          >
+            <Globe className="w-4 h-4" /> View World
+          </button>
           <a
             href="#contact"
-            className="hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium whitespace-nowrap hover:bg-accent-500 transition-colors shadow-[0_0_16px_rgba(83,142,151,0.3)]"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium whitespace-nowrap hover:bg-accent-500 transition-colors shadow-[0_0_16px_rgba(83,142,151,0.3)]"
           >
             Get in Touch
           </a>
+          </div>
 
           {/* Mobile Menu Button */}
           <button
@@ -165,7 +174,14 @@ export default function Navbar() {
                 </a>
               ))}
 
-              <div className="pt-2 mt-1 border-t border-slate-800/80">
+              <div className="pt-2 mt-1 border-t border-slate-800/80 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setIsOpen(false); onViewWorld() }}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-primary/50 text-accent-300 text-sm font-semibold"
+                >
+                  <Globe className="w-4 h-4" /> View World
+                </button>
                 <a
                   href="#contact"
                   onClick={() => setIsOpen(false)}

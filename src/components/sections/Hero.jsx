@@ -1,16 +1,10 @@
 import { useState } from 'react'
-import { ArrowRight, BookOpen, Terminal, Code2 } from 'lucide-react'
+import { ArrowRight, BookOpen, Terminal, Code2, Globe } from 'lucide-react'
 import FadeIn from '@/components/ui/FadeIn'
 import TiltCard from '@/components/ui/TiltCard'
+import { metrics } from '@/data/profile'
 
-const metrics = [
-  { value: '80%', label: 'Reduced reporting turnaround at Nokia' },
-  { value: '40%', label: 'Improved page performance as freelancer' },
-  { value: '10+', label: 'Containerized analytics deployments' },
-  { value: '30%', label: 'Faster frontend delivery via reusable systems' },
-]
-
-export default function Hero({ onOpenConsole }) {
+export default function Hero({ onOpenConsole, onViewWorld }) {
   const [portraitLoaded, setPortraitLoaded] = useState(false)
 
   return (
@@ -58,6 +52,13 @@ export default function Hero({ onOpenConsole }) {
           >
             <BookOpen className="w-4 h-4 text-primary" /> Read My Blog
           </a>
+          <button
+            type="button"
+            onClick={onViewWorld}
+            className="px-6 py-3 rounded-lg border border-primary/60 bg-primary/10 text-white font-medium hover:bg-primary/25 transition-all flex items-center gap-2"
+          >
+            <Globe className="w-4 h-4 text-accent-300" /> Explore My World
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-8 pt-8 border-t border-slate-800">

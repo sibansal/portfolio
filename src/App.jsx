@@ -13,17 +13,25 @@ import Footer from '@/components/sections/Footer'
 import BgGlow from '@/components/ui/BgGlow'
 import ConsoleSkeleton from '@/components/ui/ConsoleSkeleton'
 import { track } from '@/game/track'
+import useWorldToggle from '@/world/useWorldToggle'
 
 // Loaded on first open so the console stays out of the initial bundle
 const InteractiveConsole = lazy(() => import('@/components/ui/InteractiveConsole'))
 // Doodle + achievements load once the browser is idle, after first paint
 const GameLayer = lazy(() => import('@/game/GameLayer'))
+// The 3D world (and three.js) only downloads when someone opens it
+const WorldMode = lazy(() => import('@/world/WorldMode'))
 
 export default function App() {
   const [isConsoleOpen, setIsConsoleOpen] = useState(false)
   const [consoleLoaded, setConsoleLoaded] = useState(false)
 
   const [gameReady, setGameReady] = useState(false)
+  const [isWorld, enterWorld, exitWorld] = useWorldToggle()
+
+  useEffect(() => {
+    if (isWorld) setIsConsoleOpen(false)
+  }, [isWorld])
 
   useEffect(() => {
     if (isConsoleOpen) {
@@ -47,7 +55,7 @@ export default function App() {
     const handleKeyDown = (e) => {
       // Don't toggle if user is typing in another input/textarea
       const tag = e.target.tagName?.toLowerCase()
-      if (tag === 'input' || tag === 'textarea') return
+      if (tag === 'input' || tag === 'textarea' || window.location.hash === '#world') return
 
       if (e.key === '`' || e.key === '~') {
         e.preventDefault()
@@ -62,10 +70,10 @@ export default function App() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-bg">
       <BgGlow />
-      <Navbar onOpenConsole={() => setIsConsoleOpen(true)} />
+      <Navbar onViewWorld={enterWorld} />
       <div className="relative z-10 max-w-6xl mx-auto px-6 pt-5 sm:pt-10 scroll-mt-10">
         <main>
-          <Hero onOpenConsole={() => setIsConsoleOpen(true)} />
+          <Hero onOpenConsole={() => setIsConsoleOpen(true)} onViewWorld={enterWorld} />
           <Companies />
           <AreasOfExploration />
           <Projects />
@@ -83,6 +91,11 @@ export default function App() {
             isOpen={isConsoleOpen}
             onClose={() => setIsConsoleOpen(false)}
           />
+        </Suspense>
+      )}
+      {isWorld && (
+        <Suspense fallback={<div className="fixed inset-0 z-[100] bg-bg flex items-center justify-center text-sm font-mono text-accent-300">Loading world…</div>}>
+          <WorldMode onExit={exitWorld} />
         </Suspense>
       )}
       {gameReady && (

@@ -149,7 +149,7 @@ export default function GameLayer() {
       if (!a) return
       const href = a.getAttribute('href') || ''
       if (href.includes('blog.sibansal.dev')) track('blog')
-      else if (href.startsWith('mailto:') || href.includes('topmate.io')) track('reach_out')
+      else if (href.startsWith('mailto:')) track('reach_out')
       else if (/github\.com|linkedin\.com|t\.me\//.test(href)) track('social')
     }
     document.addEventListener('click', onClick)

@@ -1,4 +1,4 @@
-import { Mail, Github, Linkedin, MapPin, Send, Calendar, ArrowRight } from 'lucide-react'
+import { Mail, Github, Linkedin, MapPin, Send } from 'lucide-react'
 import FadeIn from '@/components/ui/FadeIn'
 import SectionHeading from '@/components/ui/SectionHeading'
 
@@ -66,28 +66,6 @@ export default function Contact() {
                 </a>
               ))}
             </div>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
-            <h3 className="text-base font-bold text-white mb-2">
-              1:1 Consultation & Technical Advisory
-            </h3>
-
-            <p className="text-slate-400 text-xs leading-relaxed mb-4">
-              Book a personalized session to discuss rapid prototyping, backend systems,
-              AI workflows, and architecture strategy.
-            </p>
-
-            <a
-              href="https://topmate.io/sibansal"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary/10 border border-primary/40 text-primary font-medium hover:bg-primary hover:text-white transition-all text-xs"
-            >
-              <Calendar className="w-4 h-4" />
-              Book a Consultation
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
           </div>
 
           <ul className="space-y-2">

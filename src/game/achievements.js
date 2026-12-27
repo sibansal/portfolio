@@ -12,7 +12,7 @@ export const ACHIEVEMENTS = [
   { id: 'deep_dive', name: 'Deep Dive', desc: 'Loaded every project', xp: 15 },
   { id: 'bookworm', name: 'Bookworm', desc: 'Opened the blog', xp: 15 },
   { id: 'networker', name: 'Networker', desc: 'Visited a social profile', xp: 15 },
-  { id: 'say_hi', name: 'Say Hi', desc: 'Reached out by email or booked a call', xp: 30 },
+  { id: 'say_hi', name: 'Say Hi', desc: 'Reached out by email', xp: 30 },
   { id: 'cheat_code', name: 'Cheat Code', desc: 'Found the secret combo', xp: 50, secret: true },
   { id: 'night_owl', name: 'Night Owl', desc: 'Visited between midnight and 5 AM', xp: 15, secret: true },
   { id: 'completionist', name: 'Completionist', desc: 'Unlocked every other achievement', xp: 100 },

@@ -207,6 +207,7 @@ function Modal({ title, onClose, children }) {
 function Intro({ touch, onClose }) {
   return (
     <Modal title="Welcome, wanderer" onClose={onClose}>
+      <img src="/favicon.svg" alt="" width={64} height={64} className="w-16 h-16 rounded-xl bg-primary mb-3" />
       <p className="text-sm text-slate-300 leading-relaxed mb-3">
         Sunset Bay is Simran&apos;s portfolio. Walk or drive the avenues, head up to a landmark and discover what it holds:
         projects, skills, career and more.

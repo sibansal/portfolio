@@ -5,8 +5,9 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { ISLAND_RADIUS, SPAWN, stops, zones } from './content'
-import { build, glow, label, mesh, wanderer } from './builders'
+import { build, glow, label, mesh } from './builders'
 import { createAudio } from './audio'
+import { mascot } from './mascot'
 import { buildCity } from './city'
 import { DRIVER, PASSENGER, carModel, drive, seat, setCarLights } from './car'
 import { look as looks, person, standPose } from './people'
@@ -158,9 +159,9 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
   cars[0].group.add(headlight, headlight.target)
 
   // wanderer
-  const hero = wanderer()
+  const hero = mascot()
   hero.root.position.set(SPAWN.x, 0, SPAWN.z)
-  hero.root.rotation.y = Math.PI
+  hero.root.rotation.y = 0
   scene.add(hero.root)
 
   // multisampled target, otherwise post-processing loses anti-aliasing
@@ -181,6 +182,7 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
   const cam = { yaw: 0, pitch: 0.3, dist: 12, dragged: 0 }
   const look = new THREE.Vector3(SPAWN.x, 1.5, SPAWN.z)
   let velY = 0
+  let idle = 10
   let stride = 0
   let paused = false
   let nearby = null
@@ -385,6 +387,7 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
 
     const motion = reducedMotion ? 0 : time
     sky.tick(motion)
+    hero.float(motion)
     // waiting drivers turn to watch you walk up
     cars.forEach((c) => {
       if (c === riding) return
@@ -465,6 +468,12 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
         if (pos.y === 0 && Math.floor(stride / Math.PI) !== before) audio.play('step')
         // follow the walking direction when steering sideways
         cam.yaw -= ix * dt * 0.7 * amount
+      }
+      // after a few quiet seconds, turn round to face the visitor
+      idle = amount > 0.05 || pos.y > 0 ? 0 : idle + dt
+      if (idle > 5 && !paused) {
+        const face = cam.yaw - hero.root.rotation.y
+        hero.root.rotation.y += Math.atan2(Math.sin(face), Math.cos(face)) * Math.min(1, dt * 3)
       }
       collide(pos, 0.45, [...colliders, ...city.traffic, ...cars.map((c) => ({ x: c.x, z: c.z, r: 1.5 }))], city.boxes)
       const edge = Math.hypot(pos.x, pos.z)

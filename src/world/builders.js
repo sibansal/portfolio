@@ -1,6 +1,5 @@
 // Low-poly models, assembled from primitives so the world ships no model files.
 import * as THREE from 'three'
-import { person } from './people'
 
 const materials = new Map()
 export function mat(color, extra) {
@@ -65,19 +64,6 @@ export function label(text, color, scale = 1) {
   )
   sprite.scale.set(4 * scale, 1 * scale, 1)
   return sprite
-}
-
-export function wanderer() {
-  const p = person({ skin: '#d9a078', hair: '#1c1412', shirt: '#2f7f8a', pants: '#2a2d38' })
-  mesh(new THREE.TorusGeometry(0.13, 0.055, 8, 18), mat('#ff8a65'), 0, 1.7, 0, p.body).rotation.x = Math.PI / 2
-  mesh(new THREE.CapsuleGeometry(0.2, 0.28, 4, 12), mat('#8a5a34'), 0, 1.33, -0.32, p.body) // backpack
-  mesh(cyl(0.09, 0.09, 0.56, 7), mat('#c9a96a'), 0, 1.68, -0.32, p.body).rotation.z = Math.PI / 2
-  // lantern in the right hand
-  mesh(box(0.15, 0.2, 0.15), glow('#ffb648', 0.7), 0, -0.82, 0.03, p.arms[1])
-  const lamp = new THREE.PointLight('#ffb648', 6, 9, 2)
-  lamp.position.set(0, -0.8, 0.2)
-  p.arms[1].add(lamp)
-  return { ...p, lamp }
 }
 
 // Each builder returns { group, radius (collision), height (label), update? }

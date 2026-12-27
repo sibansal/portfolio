@@ -1,100 +1,40 @@
-// Sunset Bay, the 80s beach city around the landmarks: sky, streets, deco blocks, palms and traffic.
+// Sunset Bay, the 80s beach city around the landmarks: streets, buildings, palms and traffic.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { ISLAND_RADIUS, zones } from './content'
 import { PLAZA, RING_RADIUS, ROAD_HALF, isFree } from './layout'
 import { mat, mesh, textTexture } from './builders'
-import { carModel } from './car'
+import { DRIVER, PASSENGER, carModel, seat, setCarLights } from './car'
+import { look, person } from './people'
+import { facade, frond, repeated, shopfront, surfaces, waveNormals } from './textures'
 import { projects } from '@/data/projects'
 
 const NEON = ['#2ff3e0', '#ff4fa3', '#b46bff', '#ffb347', '#ff6f61']
 const PASTEL = ['#ffb3c7', '#9fe8d8', '#ffd6a5', '#a9d4ff', '#fff0c2', '#d9b8ff']
-const DUSK = ['#5f7fb8', '#8a62a8', '#3f8f9c', '#b0688a']
+const TOWER = ['#c9dcef', '#e8d9c8', '#b9d8d2', '#d9c3d6']
 const HOTELS = ['HOTEL AZURE', 'CORAL TIDE', 'PALMERA', 'NEON LAGOON', 'LA MAREA', 'OCEAN VOGUE', 'THE PEACH ROOM']
 // the outer skyline opens up to the north so the sun sets over a beach
 const isShore = (x, z) => z < 0 && Math.abs(x) < -z * 0.75
 const UP = new THREE.Vector3(0, 1, 0)
 
-export function skyDome() {
-  return new THREE.Mesh(
-    new THREE.SphereGeometry(320, 24, 16),
-    new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      fog: false,
-      vertexShader: 'varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `
-        varying vec3 v;
-        void main(){
-          vec3 dir = normalize(v);
-          float h = dir.y;
-          vec3 horizon = vec3(1.0, 0.33, 0.16), band = vec3(0.78, 0.1, 0.33), mid = vec3(0.22, 0.045, 0.33), top = vec3(0.022, 0.012, 0.11);
-          vec3 c = mix(horizon, band, smoothstep(0.0, 0.11, h));
-          c = mix(c, mid, smoothstep(0.08, 0.27, h));
-          c = mix(c, top, smoothstep(0.24, 0.75, h));
-          // a low sun, sliced by widening stripes towards the sea
-          vec3 sunDir = normalize(vec3(0.0, 0.095, -1.0));
-          float d = distance(dir, sunDir);
-          c += vec3(0.5, 0.12, 0.08) * exp(-d * 5.0);
-          if (d < 0.15) {
-            float y = (dir.y - sunDir.y) / 0.15;
-            float gap = y < 0.15 ? step(fract(y * 6.0), clamp(0.1 - y * 0.45, 0.0, 0.6)) : 0.0;
-            vec3 sunColor = mix(vec3(1.0, 0.12, 0.36), vec3(1.0, 0.82, 0.25), smoothstep(-1.0, 0.8, y));
-            c = mix(c, sunColor * 1.15, (1.0 - gap) * smoothstep(0.15, 0.145, d));
-          }
-          gl_FragColor = vec4(c, 1.0);
-          #include <colorspace_fragment>
-        }`,
-    }),
-  )
-}
-
-// An art-deco facade: ribbon windows between pale bands. Returns the wall paint
-// (tinted per building) and the matching glow of the windows left lit.
-function facadeTextures(rand, lit) {
-  const canvas = () => {
-    const c = document.createElement('canvas')
-    c.width = 64
-    c.height = 128
-    return [c, c.getContext('2d')]
-  }
-  const [wall, w] = canvas()
-  const [glowMap, g] = canvas()
-  w.fillStyle = '#f4ece6'
-  w.fillRect(0, 0, 64, 128)
-  g.fillStyle = '#000000'
-  g.fillRect(0, 0, 64, 128)
-  for (let y = 5; y < 124; y += 12) {
-    w.fillStyle = '#ffffff'
-    w.fillRect(0, y - 3, 64, 2)
-    for (let x = 4; x < 60; x += 14) {
-      w.fillStyle = '#2b2a55'
-      w.fillRect(x, y, 12, 6)
-      if (rand() > 0.6) {
-        g.fillStyle = rand() > 0.25 ? lit : '#ffe9c4'
-        g.fillRect(x, y, 12, 6)
-      }
-    }
-  }
-  return [wall, glowMap].map((c) => {
-    const t = new THREE.CanvasTexture(c)
-    t.colorSpace = THREE.SRGBColorSpace
-    t.wrapS = t.wrapT = THREE.RepeatWrapping
-    t.magFilter = THREE.NearestFilter
-    return t
-  })
-}
-
-// Curved trunk and drooping fronds, merged so a whole boulevard is two draw calls.
+// Curved trunk and arching leaf blades, merged so a whole boulevard is two draw calls.
 function palmGeometry() {
   const trunk = mergeGeometries(
     Array.from({ length: 6 }, (_, i) =>
-      new THREE.CylinderGeometry(0.15 - i * 0.012, 0.19 - i * 0.012, 1.05, 6).rotateZ(-i * 0.045).translate(i * i * 0.028, 0.5 + i, 0)),
+      new THREE.CylinderGeometry(0.15 - i * 0.012, 0.2 - i * 0.012, 1.06, 10).rotateZ(-i * 0.045).translate(i * i * 0.028, 0.5 + i, 0)),
   )
   const crown = mergeGeometries(
-    Array.from({ length: 8 }, (_, i) =>
-      new THREE.ConeGeometry(0.42, 2.7, 4).rotateZ(-Math.PI / 2).scale(1, 0.14, 1).translate(1.3, 0, 0)
-        .rotateZ(i % 2 ? -0.42 : -0.12).rotateY((i / 8) * Math.PI * 2).translate(0.78, 6.05, 0)),
+    Array.from({ length: 11 }, (_, i) => {
+      const blade = new THREE.PlaneGeometry(3.2, 1.15, 10, 2).rotateX(-Math.PI / 2).translate(1.6, 0, 0)
+      const p = blade.attributes.position
+      const lift = i % 3 === 0 ? 0.75 : i % 3 === 1 ? 0.25 : -0.15
+      for (let v = 0; v < p.count; v++) {
+        const t = p.getX(v) / 3.2
+        p.setY(v, lift * t * 2 - t * t * 1.9 - Math.abs(p.getZ(v)) * 0.35)
+      }
+      blade.computeVertexNormals()
+      return blade.rotateY((i / 11) * Math.PI * 2 + (i % 2) * 0.2).translate(0.8, 6.05, 0)
+    }),
   )
   return { trunk, crown }
 }
@@ -118,52 +58,80 @@ export function buildCity(scene, { rand, lowPower }) {
   const boxes = []
   const circles = []
 
-  // ground slab, sea, beach and streets
-  mesh(new THREE.CylinderGeometry(ISLAND_RADIUS + 3, ISLAND_RADIUS - 4, 5, 72), mat('#6d5570', { roughness: 0.85 }), 0, -2.5, 0, scene).castShadow = false
-  const surf = new THREE.Mesh(new THREE.TorusGeometry(ISLAND_RADIUS + 3.4, 0.35, 6, 128), new THREE.MeshBasicMaterial({ color: '#ffe3ee' }))
-  surf.rotation.x = Math.PI / 2
-  surf.position.y = -1.45
-  scene.add(surf)
-  const sea = new THREE.Mesh(new THREE.CircleGeometry(320, 48), mat('#3a2a72', { roughness: 0.16, metalness: 0.8 }))
-  sea.rotation.x = -Math.PI / 2
-  sea.position.y = -1.6
-  scene.add(sea)
-  const beach = mesh(new THREE.RingGeometry(RING_RADIUS + ROAD_HALF + 1, ISLAND_RADIUS + 2.6, 64, 1, Math.PI / 2 - 0.65, 1.3), mat('#f0c896', { roughness: 1 }), 0, 0.02, 0, scene)
-  beach.rotation.x = -Math.PI / 2
-  beach.castShadow = false
+  const tex = surfaces(rand)
+  const ground = (map, rx, ry, extra) => new THREE.MeshStandardMaterial({ map: repeated(map, rx, ry), roughness: 0.9, ...extra })
 
+  // ground slab, sea, beach and streets
+  mesh(new THREE.CylinderGeometry(ISLAND_RADIUS + 3, ISLAND_RADIUS - 4, 5, 96), mat('#8d8478', { roughness: 0.95 }), 0, -2.52, 0, scene).castShadow = false
   const flat = (geo, material, x, y, z, rotY = 0) => {
     const m = mesh(geo, material, x, y, z, scene)
     m.rotation.set(-Math.PI / 2, 0, rotY)
     m.castShadow = false
     return m
   }
-  const asphalt = mat('#2c2745', { roughness: 0.45, metalness: 0.3 })
-  const paving = mat('#c98f9c', { roughness: 0.7, metalness: 0.1 })
+  flat(new THREE.CircleGeometry(ISLAND_RADIUS + 3, 96), ground(tex.paving, 40, 40), 0, 0, 0)
+  const surf = new THREE.Mesh(new THREE.TorusGeometry(ISLAND_RADIUS + 3.4, 0.3, 6, 128), new THREE.MeshStandardMaterial({ color: '#f4fbff', roughness: 1 }))
+  surf.rotation.x = Math.PI / 2
+  surf.position.y = -1.45
+  scene.add(surf)
+  const ripples = waveNormals()
+  ripples.repeat.set(46, 46)
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(320, 64), new THREE.MeshPhysicalMaterial({ color: '#0e4a66', roughness: 0.12, metalness: 0.35, normalMap: ripples, normalScale: new THREE.Vector2(0.5, 0.5) }))
+  sea.rotation.x = -Math.PI / 2
+  sea.position.y = -1.6
+  scene.add(sea)
+  flat(new THREE.RingGeometry(RING_RADIUS + ROAD_HALF + 1, ISLAND_RADIUS + 2.6, 64, 1, Math.PI / 2 - 0.65, 1.3), ground(tex.sand, 30, 30), 0, 0.02, 0)
+  // parks
+  const skills = zones.find((z) => z.id === 'skills')
+  flat(new THREE.CircleGeometry(12.5, 48), ground(tex.grass, 8, 8), skills.x, 0.025, skills.z)
+
+  const asphalt = ground(tex.asphalt, 2, 16, { roughness: 0.82, envMapIntensity: 0.5 })
+  const kerb = mat('#d8d3ca', { roughness: 0.85 })
+  const walk = ground(tex.sidewalk, 1, 26)
+  const yellow = mat('#e5b73b', { roughness: 0.7 })
+  const white = mat('#e9e9e4', { roughness: 0.7 })
   const dashes = []
+  const stripes = []
   zones.slice(1).forEach((z, i) => {
     const angle = Math.atan2(z.x, z.z)
-    flat(new THREE.PlaneGeometry(ROAD_HALF * 2, RING_RADIUS), asphalt, (Math.sin(angle) * RING_RADIUS) / 2, 0.015 + i * 0.001, (Math.cos(angle) * RING_RADIUS) / 2, angle)
-    for (let d = 17; d < RING_RADIUS - 5; d += 4) {
-      const x = Math.sin(angle) * d
-      const zz = Math.cos(angle) * d
-      if (Math.hypot(x - z.x, zz - z.z) > PLAZA.zone) dashes.push({ x, z: zz, a: angle })
+    const sin = Math.sin(angle)
+    const cos = Math.cos(angle)
+    flat(new THREE.PlaneGeometry(ROAD_HALF * 2, RING_RADIUS), asphalt, (sin * RING_RADIUS) / 2, 0.04 + i * 0.001, (cos * RING_RADIUS) / 2, angle)
+    // pavements and kerbs run between the plaza and the zone, and on to the ring road
+    const reach = Math.hypot(z.x, z.z)
+    ;[[17, reach - PLAZA.zone], [reach + PLAZA.zone, RING_RADIUS - ROAD_HALF]].forEach(([from, to]) => {
+      if (to - from < 2) return
+      const mid = (from + to) / 2
+      for (const side of [-1, 1]) {
+        const at = (off) => [sin * mid + cos * side * off, cos * mid - sin * side * off]
+        const [wx, wz] = at(ROAD_HALF + 1.15)
+        flat(new THREE.PlaneGeometry(1.9, to - from), walk, wx, 0.09, wz, angle)
+        const [kx, kz] = at(ROAD_HALF + 0.1)
+        mesh(new THREE.BoxGeometry(0.22, 0.16, to - from), kerb, kx, 0.08, kz, scene).rotation.y = angle
+      }
+      for (let d = from; d < to - 2; d += 4) dashes.push({ x: sin * d, z: cos * d, a: angle })
+    })
+    // zebra crossings at each end
+    for (const d of [15.5, reach - PLAZA.zone + 1]) {
+      for (let off = -3.4; off <= 3.4; off += 0.97) stripes.push({ x: sin * d + cos * off, z: cos * d - sin * off, a: angle })
     }
   })
-  flat(new THREE.RingGeometry(RING_RADIUS - ROAD_HALF, RING_RADIUS + ROAD_HALF, 128), asphalt, 0, 0.03, 0)
+  flat(new THREE.RingGeometry(RING_RADIUS - ROAD_HALF, RING_RADIUS + ROAD_HALF, 160), ground(tex.asphalt, 32, 32, { roughness: 0.82, envMapIntensity: 0.5 }), 0, 0.055, 0)
+  for (const r of [RING_RADIUS - ROAD_HALF, RING_RADIUS + ROAD_HALF]) flat(new THREE.RingGeometry(r - 0.12, r + 0.12, 160), white, 0, 0.065, 0)
   for (let i = 0; i < 100; i++) {
     const a = (i / 100) * Math.PI * 2
     dashes.push({ x: Math.sin(a) * RING_RADIUS, z: Math.cos(a) * RING_RADIUS, a: a + Math.PI / 2 })
   }
-  instanced(new THREE.BoxGeometry(0.18, 0.02, 1.7), new THREE.MeshBasicMaterial({ color: '#f6d9a8' }), dashes, scene, (d, s) => {
-    d.position.set(s.x, 0.055, s.z)
-    d.rotation.y = s.a
+  const paintMark = (w, d, material, spots) => instanced(new THREE.BoxGeometry(w, 0.02, d), material, spots, scene, (o, s) => {
+    o.position.set(s.x, 0.07, s.z)
+    o.rotation.y = s.a
   })
+  paintMark(0.16, 2, yellow, dashes)
+  paintMark(0.5, 2.2, white, stripes)
   zones.forEach((z) => {
     const r = z.id === 'home' ? 12 : 8
-    flat(new THREE.CircleGeometry(r, 48), paving, z.x, 0.06, z.z)
-    const halo = flat(new THREE.RingGeometry(r - 0.18, r, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(z.color).multiplyScalar(1.4) }), z.x, 0.075, z.z)
-    halo.receiveShadow = false
+    flat(new THREE.CircleGeometry(r, 64), ground(tex.sidewalk, r / 2.5, r / 2.5), z.x, 0.11, z.z)
+    mesh(new THREE.TorusGeometry(r, 0.14, 8, 72), kerb, z.x, 0.1, z.z, scene).rotation.x = Math.PI / 2
   })
 
   // towers: low inside the ring road so the camera can see, tall beyond it
@@ -183,34 +151,60 @@ export function buildCity(scene, { rand, lowPower }) {
       boxes.push({ x, z, hw: w / 2, hd: d / 2, h })
     }
   }
-  const facades = ['#ff9ecb', '#5ff0e0', '#ffc46b', '#c49bff'].map((c) => facadeTextures(rand, c))
+  const facades = { deco: facade(rand, 'deco'), flat: facade(rand, 'flat'), glass: facade(rand, 'glass') }
+  const styleOf = (l) => (l.h >= 16 ? (l.style % 2 ? 'glass' : 'flat') : l.style === 3 ? 'flat' : 'deco')
   const groups = new Map()
-  lots.forEach((l) => {
-    const key = `${l.h}-${l.style}`
+  const color = new THREE.Color()
+  lots.forEach((l, i) => {
+    const palette = l.h >= 16 ? TOWER : PASTEL
+    l.paint = palette[(i + l.style) % palette.length]
+    const key = `${l.h}-${styleOf(l)}`
     if (!groups.has(key)) groups.set(key, [])
     groups.get(key).push(l)
   })
-  const color = new THREE.Color()
-  const paint = (l, i) => (l.h >= 16 ? DUSK : PASTEL)[(i + l.style) % (l.h >= 16 ? DUSK : PASTEL).length]
-  lots.forEach((l, i) => { l.paint = paint(l, i) })
+  const facadeMaterials = []
   groups.forEach((list) => {
-    const { h, style } = list[0]
+    const { h } = list[0]
+    const style = styleOf(list[0])
     const geo = new THREE.BoxGeometry(1, h, 1).translate(0, h / 2, 0)
     const uv = geo.attributes.uv
     const normal = geo.attributes.normal
     for (let i = 0; i < uv.count; i++) {
       // roofs sample a single plain texel
-      if (Math.abs(normal.getY(i)) > 0.5) uv.setXY(i, 0.01, 0.01)
+      if (Math.abs(normal.getY(i)) > 0.5) uv.setXY(i, 0.005, 0.005)
       else uv.setXY(i, uv.getX(i), uv.getY(i) * (h / 12))
     }
     const [map, emissiveMap] = facades[style]
-    const material = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: '#ffffff', emissiveIntensity: 0.9, roughness: 0.55, metalness: 0.15 })
+    const glassy = style === 'glass'
+    const material = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: '#ffffff', roughness: glassy ? 0.12 : 0.75, metalness: glassy ? 0.75 : 0.05 })
+    facadeMaterials.push(material)
     const im = instanced(geo, material, list, scene, (d, l) => {
       d.position.set(l.x, 0, l.z)
       d.scale.set(l.w, 1, l.d)
     })
+    im.castShadow = im.receiveShadow = true
     list.forEach((l, i) => im.setColorAt(i, color.set(l.paint)))
   })
+  // shops at street level, with awnings
+  const shop = shopfront(rand)
+  const shopMaterial = new THREE.MeshStandardMaterial({ map: shop, emissiveMap: shop, emissive: '#ffffff', roughness: 0.4 })
+  const low = lots.filter((l) => l.h < 16)
+  instanced(new THREE.BoxGeometry(1, 2.4, 1).translate(0, 1.2, 0), shopMaterial, low, scene, (d, l) => {
+    d.position.set(l.x, 0, l.z)
+    d.scale.set(l.w + 0.14, 1, l.d + 0.14)
+  })
+  const awnings = instanced(new THREE.BoxGeometry(1, 0.18, 1), mat('#ffffff', { roughness: 0.7 }), low, scene, (d, l) => {
+    d.position.set(l.x, 2.55, l.z)
+    d.scale.set(l.w + 0.9, 1, l.d + 0.9)
+  })
+  low.forEach((l, i) => awnings.setColorAt(i, color.set(NEON[i % NEON.length]).lerp(new THREE.Color('#ffffff'), 0.25)))
+  // rooftop plant and parapets
+  const units = lots.flatMap((l) => [0, 1].map((i) => ({ x: l.x + (i ? 0.28 : -0.22) * l.w, z: l.z + (i ? -0.2 : 0.26) * l.d, y: l.h, s: 0.6 + rand() * 0.6 })))
+  instanced(new THREE.BoxGeometry(1, 0.6, 1).translate(0, 0.3, 0), mat('#9a9ca2', { metalness: 0.5, roughness: 0.5 }), units, scene, (d, u) => {
+    d.position.set(u.x, u.y, u.z)
+    d.scale.setScalar(u.s)
+  })
+
   // stepped deco crowns, and a fin rising up the face that looks to the centre
   const crowns = instanced(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), mat('#ffffff', { roughness: 0.6 }), lots, scene, (d, l) => {
     d.position.set(l.x, l.h, l.z)
@@ -233,7 +227,10 @@ export function buildCity(scene, { rand, lowPower }) {
     d.position.set(l.x, l.h + 0.08, l.z)
     d.scale.set(l.w + 0.12, 1, l.d + 0.12)
   })
-  lots.forEach((l, i) => trims.setColorAt(i, color.set(l.neon).multiplyScalar(i % 3 ? 0.9 : 1.8)))
+  const lightTrims = (night) => {
+    lots.forEach((l, i) => trims.setColorAt(i, color.set(l.neon).multiplyScalar(THREE.MathUtils.lerp(0.55, i % 3 ? 0.9 : 1.8, night))))
+    trims.instanceColor.needsUpdate = true
+  }
 
   const signBoard = (lines, tone, w, h) => {
     const map = textTexture(lines, { width: 768, height: Math.round((768 * h) / w), bg: '#1b0f33', border: tone })
@@ -281,7 +278,7 @@ export function buildCity(scene, { rand, lowPower }) {
     const a = (i / 36) * Math.PI * 2 + 0.05
     lamps.push({ x: Math.sin(a) * (RING_RADIUS + ROAD_HALF + 0.6), z: Math.cos(a) * (RING_RADIUS + ROAD_HALF + 0.6), color: '#ffd9a0' })
   }
-  instanced(new THREE.CylinderGeometry(0.09, 0.13, 4.4, 6).translate(0, 2.2, 0), mat('#3a4157', { metalness: 0.7, roughness: 0.3 }), lamps, scene, (d, l) => d.position.set(l.x, 0, l.z))
+  instanced(new THREE.CylinderGeometry(0.09, 0.13, 4.4, 6).translate(0, 2.2, 0), mat('#5b6270', { metalness: 0.8, roughness: 0.35 }), lamps, scene, (d, l) => d.position.set(l.x, 0, l.z))
   const bulbs = instanced(new THREE.SphereGeometry(0.26, 8, 6), new THREE.MeshBasicMaterial(), lamps, scene, (d, l) => d.position.set(l.x, 4.45, l.z))
   const glowCanvas = document.createElement('canvas')
   glowCanvas.width = glowCanvas.height = 64
@@ -293,8 +290,12 @@ export function buildCity(scene, { rand, lowPower }) {
   g.fillRect(0, 0, 64, 64)
   const pool = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowCanvas), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 })
   const spill = instanced(new THREE.PlaneGeometry(7, 7).rotateX(-Math.PI / 2), pool, lamps, scene, (d, l) => d.position.set(l.x, 0.09, l.z))
+  const lightLamps = (night) => {
+    lamps.forEach((l, i) => bulbs.setColorAt(i, color.set(l.color).multiplyScalar(0.7 + night * 2)))
+    bulbs.instanceColor.needsUpdate = true
+    pool.opacity = 0.55 * night
+  }
   lamps.forEach((l, i) => {
-    bulbs.setColorAt(i, color.set(l.color).multiplyScalar(2.6))
     spill.setColorAt(i, color.set(l.color))
     circles.push({ x: l.x, z: l.z, r: 0.2 })
   })
@@ -328,8 +329,9 @@ export function buildCity(scene, { rand, lowPower }) {
     d.rotation.y = t.a
     d.scale.setScalar(t.s)
   }
-  instanced(palm.trunk, mat('#8a5a48'), trees, scene, plant)
-  instanced(palm.crown, mat('#1f9c7a', { emissive: '#0a3f38', emissiveIntensity: 0.7, side: THREE.DoubleSide }), trees, scene, plant)
+  const trunks = instanced(palm.trunk, new THREE.MeshStandardMaterial({ map: repeated(tex.bark, 1, 1), roughness: 1 }), trees, scene, plant)
+  const leaves = instanced(palm.crown, new THREE.MeshStandardMaterial({ map: frond(), alphaTest: 0.4, roughness: 0.7, side: THREE.DoubleSide }), trees, scene, plant)
+  trunks.castShadow = leaves.castShadow = true
   trees.forEach((t) => circles.push({ x: t.x, z: t.z, r: 0.35 * t.s }))
 
   // beach umbrellas
@@ -343,15 +345,7 @@ export function buildCity(scene, { rand, lowPower }) {
     circles.push({ x, z, r: 0.2 })
   }
 
-  // stars and sweeping searchlights
-  const stars = new Float32Array(900 * 3)
-  for (let i = 0; i < 900; i++) {
-    const v = new THREE.Vector3(rand() - 0.5, rand() * 0.5 + 0.22, rand() - 0.5).normalize().multiplyScalar(300)
-    stars.set([v.x, v.y, v.z], i * 3)
-  }
-  const starGeo = new THREE.BufferGeometry()
-  starGeo.setAttribute('position', new THREE.BufferAttribute(stars, 3))
-  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: '#ffe3f2', size: 0.8, fog: false, transparent: true, opacity: 0.6 })))
+  // sweeping searchlights
   const beams = [[-78, -20], [70, 52], [-40, 74]].map(([x, z], i) => {
     const beam = new THREE.Mesh(
       new THREE.ConeGeometry(6, 110, 16, 1, true).rotateX(Math.PI).translate(0, 55, 0),
@@ -362,19 +356,37 @@ export function buildCity(scene, { rand, lowPower }) {
     return beam
   })
 
-  // self-driving traffic on the ring road
+  // traffic on the ring road, every car with someone at the wheel
+  const beamSpill = new THREE.MeshBasicMaterial({ map: pool.map, color: '#ffe9c0', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
   const traffic = Array.from({ length: lowPower ? 4 : 8 }, (_, i) => {
-    const car = carModel(NEON[i % NEON.length])
+    const car = carModel(PASTEL[i % PASTEL.length])
+    seat(car, person(look(i + 3)), DRIVER, true)
+    if (i % 3 === 0) seat(car, person(look(i + 9)), PASSENGER, false)
+    const ahead = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 9).rotateX(-Math.PI / 2), beamSpill)
+    ahead.position.set(0, 0.12, 6.5)
+    car.group.add(ahead)
     scene.add(car.group)
     const dir = i % 2 ? 1 : -1
-    return { car, dir, a: (i / 8) * Math.PI * 2, speed: 9 + rand() * 6, lane: RING_RADIUS + dir * 2, x: 0, z: 0, r: 1.8 }
+    return { car, dir, a: (i / 8) * Math.PI * 2, speed: 9 + rand() * 6, lane: RING_RADIUS + dir * 2, x: 0, z: 0, r: 2 }
   })
+
 
   return {
     boxes,
     circles,
     traffic,
+    // 0 = midday, 1 = deep night
+    setNight(night) {
+      facadeMaterials.forEach((m) => { m.emissiveIntensity = night * night * 1.1 })
+      shopMaterial.emissiveIntensity = 0.12 + night * 0.75
+      beamSpill.opacity = 0.6 * night
+      lightTrims(night)
+      lightLamps(night)
+      beams.forEach((b) => { b.visible = night > 0.6 })
+      traffic.forEach((c) => setCarLights(c.car, night))
+    },
     update(t, dt) {
+      ripples.offset.set(t * 0.006, t * 0.011)
       traffic.forEach((c) => {
         c.a += (c.dir * c.speed * dt) / c.lane
         c.x = Math.sin(c.a) * c.lane

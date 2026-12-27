@@ -1,11 +1,12 @@
 // Low-poly models, assembled from primitives so the world ships no model files.
 import * as THREE from 'three'
+import { person } from './people'
 
 const materials = new Map()
 export function mat(color, extra) {
   const key = color + JSON.stringify(extra || {})
   if (!materials.has(key)) {
-    materials.set(key, new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.85, ...extra }))
+    materials.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...extra }))
   }
   return materials.get(key)
 }
@@ -20,8 +21,8 @@ export function mesh(geometry, material, x = 0, y = 0, z = 0, parent) {
   return m
 }
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d)
-const cyl = (top, bottom, h, seg = 8) => new THREE.CylinderGeometry(top, bottom, h, seg)
-const cone = (r, h, seg = 8) => new THREE.ConeGeometry(r, h, seg)
+const cyl = (top, bottom, h, seg = 8) => new THREE.CylinderGeometry(top, bottom, h, seg < 6 ? seg : seg * 3)
+const cone = (r, h, seg = 8) => new THREE.ConeGeometry(r, h, seg < 6 ? seg : seg * 3)
 const ico = (r, d = 0) => new THREE.IcosahedronGeometry(r, d)
 const octa = (r) => new THREE.OctahedronGeometry(r)
 
@@ -67,42 +68,16 @@ export function label(text, color, scale = 1) {
 }
 
 export function wanderer() {
-  const root = new THREE.Group()
-  const body = new THREE.Group()
-  root.add(body)
-
-  const legs = [-0.22, 0.22].map((x) => {
-    const hip = new THREE.Group()
-    hip.position.set(x, 0.62, 0)
-    mesh(box(0.24, 0.6, 0.26), mat('#2a2d38'), 0, -0.3, 0, hip)
-    mesh(box(0.28, 0.16, 0.4), mat('#5a3d2b'), 0, -0.56, 0.06, hip)
-    body.add(hip)
-    return hip
-  })
-  mesh(cyl(0.3, 0.52, 0.85, 7), mat('#538e97'), 0, 1.02, 0, body) // cloak
-  mesh(ico(0.34, 1), mat('#f0c5a0'), 0, 1.72, 0, body) // head
-  const hood = mesh(cone(0.44, 0.62, 7), mat('#37666d'), 0, 2.06, -0.08, body)
-  hood.rotation.x = -0.22
-  ;[-0.12, 0.12].forEach((x) => mesh(ico(0.045, 0), mat('#10151c'), x, 1.75, 0.31, body))
-  const scarf = mesh(new THREE.TorusGeometry(0.28, 0.09, 6, 10), mat('#ff8a65'), 0, 1.45, 0, body)
-  scarf.rotation.x = Math.PI / 2
-  mesh(box(0.55, 0.6, 0.28), mat('#8a5a34'), 0, 1.12, -0.48, body) // backpack
-  mesh(cyl(0.12, 0.12, 0.68, 7), mat('#c9a96a'), 0, 1.5, -0.48, body).rotation.z = Math.PI / 2
-
-  const arms = [-0.45, 0.45].map((x) => {
-    const shoulder = new THREE.Group()
-    shoulder.position.set(x, 1.35, 0)
-    mesh(box(0.18, 0.6, 0.2), mat('#437882'), 0, -0.26, 0, shoulder)
-    body.add(shoulder)
-    return shoulder
-  })
+  const p = person({ skin: '#d9a078', hair: '#1c1412', shirt: '#2f7f8a', pants: '#2a2d38' })
+  mesh(new THREE.TorusGeometry(0.13, 0.055, 8, 18), mat('#ff8a65'), 0, 1.7, 0, p.body).rotation.x = Math.PI / 2
+  mesh(new THREE.CapsuleGeometry(0.2, 0.28, 4, 12), mat('#8a5a34'), 0, 1.33, -0.32, p.body) // backpack
+  mesh(cyl(0.09, 0.09, 0.56, 7), mat('#c9a96a'), 0, 1.68, -0.32, p.body).rotation.z = Math.PI / 2
   // lantern in the right hand
-  mesh(box(0.2, 0.26, 0.2), glow('#ffb648', 0.7), 0, -0.72, 0.06, arms[1])
+  mesh(box(0.15, 0.2, 0.15), glow('#ffb648', 0.7), 0, -0.82, 0.03, p.arms[1])
   const lamp = new THREE.PointLight('#ffb648', 6, 9, 2)
-  lamp.position.set(0, -0.7, 0.2)
-  arms[1].add(lamp)
-
-  return { root, body, legs, arms, lamp }
+  lamp.position.set(0, -0.8, 0.2)
+  p.arms[1].add(lamp)
+  return { ...p, lamp }
 }
 
 // Each builder returns { group, radius (collision), height (label), update? }

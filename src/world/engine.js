@@ -7,8 +7,11 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { ISLAND_RADIUS, SPAWN, stops, zones } from './content'
 import { build, glow, label, mesh, wanderer } from './builders'
 import { createAudio } from './audio'
-import { buildCity, skyDome } from './city'
-import { carModel, drive } from './car'
+import { buildCity } from './city'
+import { DRIVER, PASSENGER, carModel, drive, seat, setCarLights } from './car'
+import { look as looks, person, standPose } from './people'
+import { createSky } from './sky'
+import { currentHour, lighting } from './daytime'
 import { createParticles, createPools, createProps, stepProps } from './fx'
 import { collide, pools as poolSpots } from './layout'
 
@@ -30,10 +33,9 @@ const PARKED = [
 
 export function createWorld(container, { onNearby, onZone, onInteract, onCar, lowPower, reducedMotion }) {
   const renderer = new THREE.WebGLRenderer({ antialias: !lowPower, powerPreference: 'high-performance' })
-  const ratio = Math.min(window.devicePixelRatio, lowPower ? 1.4 : 1.75)
+  let ratio = Math.min(window.devicePixelRatio, lowPower ? 1.4 : 1.5)
   renderer.setPixelRatio(ratio)
-  renderer.toneMapping = THREE.NeutralToneMapping
-  renderer.toneMappingExposure = 1.05
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.shadowMap.enabled = !lowPower
   renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.domElement.style.touchAction = 'none'
@@ -41,41 +43,75 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
   container.appendChild(renderer.domElement)
 
   const scene = new THREE.Scene()
-  scene.fog = new THREE.Fog('#a04a7e', 75, 290)
+  scene.fog = new THREE.Fog('#c4def2', 80, 300)
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 600)
-  scene.add(skyDome())
+  const sky = createSky()
+  scene.add(sky.mesh)
 
-  // a few coloured panels give glass, paint and water something to reflect
-  const studio = new THREE.Scene()
-  studio.background = new THREE.Color('#4a2360')
-  ;[['#2ff3e0', 8, 3, 4], ['#ff4fa3', -8, 2, 3], ['#ffc46b', 0, 2, -8], ['#b46bff', -3, 8, 2]].forEach(([c, x, y, z]) => {
-    const panel = new THREE.Mesh(new THREE.SphereGeometry(2, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(3) }))
-    panel.position.set(x, y, z)
-    studio.add(panel)
-  })
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  const environment = pmrem.fromScene(studio, 0.04)
-  scene.environment = environment.texture
-  scene.environmentIntensity = 0.7
-  pmrem.dispose()
-
-  scene.add(new THREE.HemisphereLight('#ffb3d0', '#4a3a78', 1.5))
-  const sun = new THREE.DirectionalLight('#ffb27a', 2)
+  const hemi = new THREE.HemisphereLight()
+  const sun = new THREE.DirectionalLight()
   sun.castShadow = !lowPower
   sun.shadow.mapSize.set(2048, 2048)
-  Object.assign(sun.shadow.camera, { left: -35, right: 35, top: 35, bottom: -35, far: 100 })
-  scene.add(sun, sun.target)
-  ;[['#2ff3e0', -9, -6], ['#ff4fa3', 9, 6]].forEach(([c, x, z]) => {
+  sun.shadow.bias = -0.0004
+  sun.shadow.normalBias = 0.03
+  sun.shadow.radius = 3
+  Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 160 })
+  scene.add(hemi, sun, sun.target)
+  const accents = [['#2ff3e0', -9, -6], ['#ff4fa3', 9, 6]].map(([c, x, z]) => {
     const l = new THREE.PointLight(c, 45, 26, 2)
     l.position.set(x, 6, z)
     scene.add(l)
+    return l
   })
+
+  // reflections come from the same sky, plus a plain floor for bounce light
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  const mirror = new THREE.Scene()
+  const mirrorSky = createSky()
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(300, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial())
+  floor.position.y = -6
+  mirror.add(mirrorSky.mesh, floor)
+  let environment = null
 
   const audio = createAudio()
   const rand = seeded(7)
   const city = buildCity(scene, { rand, lowPower })
   const pools = createPools(scene, lowPower)
   const particles = createParticles(scene, lowPower ? 1200 : 3500)
+
+  let night = 0
+  let sunDir = new THREE.Vector3(0, 1, 0)
+  let litHour = -99
+  const applyTime = (hero, headlight) => {
+    const hour = currentHour()
+    if (Math.abs(hour - litHour) < 0.05) return
+    litHour = hour
+    const light = lighting(hour)
+    night = light.night
+    sunDir = light.sunDir
+    sky.apply(light)
+    mirrorSky.apply(light)
+    floor.material.color.copy(light.ground)
+    environment?.dispose()
+    environment = pmrem.fromScene(mirror, 0.02, 0.1, 500)
+    scene.environment = environment.texture
+    scene.environmentIntensity = light.env
+    scene.fog.color.copy(light.horizon)
+    sun.color.copy(light.sun)
+    sun.intensity = light.light
+    hemi.color.copy(light.hemiSky)
+    hemi.groundColor.copy(light.ground)
+    hemi.intensity = light.hemi
+    renderer.toneMappingExposure = light.exposure
+    accents.forEach((l) => { l.intensity = 45 * night })
+    city.setNight(night)
+    headlight.intensity = 110 * night
+    hero.lamp.userData.full = 6 * night
+    if (bloom) {
+      bloom.strength = 0.08 + night * 0.4
+      bloom.threshold = 1.35 - night * 0.45
+    }
+  }
 
   const zoneTitles = zones.map((z) => {
     const title = label(z.name, z.color, 2.2)
@@ -111,10 +147,13 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
     scene.add(model.group)
     model.group.position.set(p.x, 0, p.z)
     model.group.rotation.y = p.heading
-    return { ...model, x: p.x, z: p.z, heading: p.heading, vx: 0, vz: 0 }
+    // a chauffeur waits at the wheel and slides across when you get in
+    const driver = person(looks(PARKED.indexOf(p)))
+    seat(model, driver, DRIVER, true)
+    return { ...model, driver, x: p.x, z: p.z, heading: p.heading, vx: 0, vz: 0 }
   })
   const headlight = new THREE.SpotLight('#dff0ff', 220, 45, 0.55, 0.6, 1.8)
-  headlight.position.set(0, 1.4, 1.8)
+  headlight.position.set(0, 1, 2.75)
   headlight.target.position.set(0, 0, 14)
   cars[0].group.add(headlight, headlight.target)
 
@@ -124,12 +163,18 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
   hero.root.rotation.y = Math.PI
   scene.add(hero.root)
 
-  const composer = lowPower ? null : new EffectComposer(renderer)
+  // multisampled target, otherwise post-processing loses anti-aliasing
+  const composer = lowPower ? null : new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2 }))
+  const bloom = composer ? new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.4, 0.95) : null
   if (composer) {
     composer.addPass(new RenderPass(scene, camera))
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.45, 0.4, 0.9))
+    composer.addPass(bloom)
     composer.addPass(new OutputPass())
   }
+
+  applyTime(hero, headlight)
+  hero.lamp.intensity = hero.lamp.userData.full
+  const clock = window.setInterval(() => applyTime(hero, headlight), 30000)
 
   const keys = new Set()
   const stick = { x: 0, y: 0 }
@@ -156,20 +201,19 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
     riding = car
     audio.play('door')
     audio.play('ignition')
-    car.group.add(hero.root, headlight, headlight.target)
-    hero.root.position.set(0.45, 0.28, -0.6)
-    hero.root.rotation.set(0, 0, 0)
-    hero.body.position.y = 0
-    hero.lamp.intensity = 1
-    hero.legs.forEach((leg) => { leg.rotation.x = -1.5 })
-    hero.arms.forEach((arm) => { arm.rotation.x = -1.15 })
+    seat(car, car.driver, PASSENGER, false)
+    seat(car, hero, DRIVER, true)
+    car.group.add(headlight, headlight.target)
+    hero.lamp.intensity = Math.min(1, hero.lamp.userData.full)
   }
   const standUp = () => {
     const car = riding
     audio.play('door')
     riding = null
-    hero.lamp.intensity = 6
+    hero.lamp.intensity = hero.lamp.userData.full
     scene.add(hero.root)
+    standPose(hero)
+    seat(car, car.driver, DRIVER, true)
     // step out on the driver's side
     const pos = hero.root.position
     pos.set(car.x + Math.cos(car.heading) * 2.1, 0, car.z - Math.sin(car.heading) * 2.1)
@@ -313,10 +357,23 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
   let last = performance.now()
   let time = 0
   let lag = 0
+  let frames = 0
+  let spent = 0
   renderer.setAnimationLoop((now) => {
     const dt = Math.min((now - last) / 1000, 0.05)
     last = now
     time += dt
+    // on slower machines, trade resolution for a steady frame rate
+    frames++
+    spent += dt
+    if (spent > 2.5) {
+      if (frames / spent < 45 && ratio > 0.8) {
+        ratio = Math.max(0.8, ratio - 0.2)
+        renderer.setPixelRatio(ratio)
+        resize()
+      }
+      frames = spent = 0
+    }
     const down = (...codes) => codes.some((c) => keys.has(c))
     const pos = hero.root.position
 
@@ -327,6 +384,16 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
     cam.dragged = Math.max(0, cam.dragged - dt)
 
     const motion = reducedMotion ? 0 : time
+    sky.tick(motion)
+    // waiting drivers turn to watch you walk up
+    cars.forEach((c) => {
+      if (c === riding) return
+      const toward = Math.atan2(pos.x - c.x, pos.z - c.z) - c.heading
+      const turn = Math.atan2(Math.sin(toward), Math.cos(toward))
+      const close = !riding && Math.hypot(pos.x - c.x, pos.z - c.z) < 12
+      c.driver.head.rotation.y += ((close ? THREE.MathUtils.clamp(turn, -1.2, 1.2) : 0) - c.driver.head.rotation.y) * Math.min(1, dt * 5)
+      setCarLights(c, night)
+    })
     city.update(motion, reducedMotion ? 0 : dt)
 
     if (riding) {
@@ -364,7 +431,7 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
       car.group.rotation.y = car.heading
       car.wheels.forEach((w) => w.rotateY(state.forward * dt * 2.1))
       car.steer.forEach((s) => { s.rotation.y = -input.steer * 0.45 })
-      car.tail.color.set('#ff2d4a').multiplyScalar(state.braking ? 4 : 1.4)
+      setCarLights(car, night, state.braking)
       audio.drive(true, Math.min(1, Math.abs(state.forward) / 30), input.throttle, Math.min(1, Math.max(0, Math.abs(state.side) - 3) / 6))
       // tyre smoke when sliding
       if (Math.abs(state.side) > 4) {
@@ -415,6 +482,8 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
       hero.legs[1].rotation.x = -swing
       hero.arms[0].rotation.x = -swing * 0.8
       hero.arms[1].rotation.x = swing * 0.4 - 0.25
+      hero.knees[0].rotation.x = Math.max(0, -Math.cos(stride)) * (amount > 0.05 ? 0.9 : 0)
+      hero.knees[1].rotation.x = Math.max(0, Math.cos(stride)) * (amount > 0.05 ? 0.9 : 0)
       hero.body.position.y = amount > 0.05 ? Math.abs(Math.cos(stride)) * 0.08 : Math.sin(time * 2) * 0.02
     }
 
@@ -446,7 +515,7 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
     }
     camera.position.copy(look).addScaledVector(dir, free)
     camera.lookAt(look)
-    sun.position.set(body.x - 26, 24, body.z + 14)
+    sun.position.set(body.x, 0, body.z).addScaledVector(sunDir, 70)
     sun.target.position.set(body.x, 0, body.z)
 
     let best = null
@@ -545,14 +614,20 @@ export function createWorld(container, { onNearby, onZone, onInteract, onCar, lo
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       window.removeEventListener('blur', onBlur)
+      window.clearInterval(clock)
       // shared materials stay cached for the next visit; three re-uploads them on demand
       scene.traverse((o) => {
         o.geometry?.dispose()
         o.material?.map?.dispose()
+        o.material?.emissiveMap?.dispose()
+        o.material?.normalMap?.dispose()
         o.material?.dispose()
         if (o.isInstancedMesh) o.dispose()
       })
-      environment.dispose()
+      environment?.dispose()
+      pmrem.dispose()
+      mirrorSky.mesh.geometry.dispose()
+      mirrorSky.mesh.material.dispose()
       composer?.passes.forEach((p) => p.dispose?.())
       composer?.dispose()
       renderer.dispose()

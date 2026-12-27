@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { pools } from './layout'
 import { mat, mesh } from './builders'
+import { canvasTexture } from './textures'
 
 // Sparks, droplets and smoke share one buffer. Each has gravity, drag and can bounce.
 export function createParticles(scene, max) {
@@ -164,16 +165,23 @@ export const createPools = (scene, lowPower) => pools.map((p) => createPool(scen
 // Cones and balls that get knocked flying by the wanderer or a car.
 export function createProps(scene, spots) {
   const stripe = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(0.7) })
-  return spots.map(({ x, z, ball, color }) => {
+  const skin = canvasTexture(256, 128, (g, w, h) => {
+    ;['#e8413c', '#ffffff', '#2a7fd4', '#ffffff', '#f5c22b', '#ffffff'].forEach((c, i) => {
+      g.fillStyle = c
+      g.fillRect((i * w) / 6, 0, w / 6 + 1, h)
+    })
+  })
+  const beachBall = new THREE.MeshStandardMaterial({ map: skin, roughness: 0.35 })
+  return spots.map(({ x, z, ball }) => {
     const group = new THREE.Group()
     if (ball) {
-      mesh(new THREE.IcosahedronGeometry(0.55, 1), mat(color, { emissive: color, emissiveIntensity: 0.7 }), 0, 0, 0, group)
+      mesh(new THREE.SphereGeometry(0.42, 24, 16), beachBall, 0, 0, 0, group)
     } else {
       mesh(new THREE.ConeGeometry(0.36, 0.95, 10), mat('#ff7a2f', { emissive: '#7a2a00' }), 0, 0, 0, group)
       mesh(new THREE.CylinderGeometry(0.19, 0.23, 0.14, 10), stripe, 0, 0, 0, group)
     }
     scene.add(group)
-    const r = ball ? 0.55 : 0.45
+    const r = ball ? 0.42 : 0.45
     group.position.set(x, r, z)
     return { group, r, ball, x, y: r, z, vx: 0, vy: 0, vz: 0 }
   })

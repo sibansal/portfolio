@@ -2,23 +2,12 @@ import { MapPin, GraduationCap, Sparkles, Terminal } from 'lucide-react'
 import FadeIn from '@/components/ui/FadeIn'
 import TiltCard from '@/components/ui/TiltCard'
 import SectionHeading from '@/components/ui/SectionHeading'
+import { aboutParagraphs, facts } from '@/data/profile'
 
-const facts = [
-  {
-    icon: <GraduationCap className="w-5 h-5" />,
-    label: 'Education',
-    detail: 'M.Tech & B.Tech in Computer Science',
-  },
-  {
-    icon: <Sparkles className="w-5 h-5" />,
-    label: 'Current Focus',
-    detail: 'PoC Engineering, AI Products, Automation Infrastructure & Scalable Systems',
-  },
-  {
-    icon: <MapPin className="w-5 h-5" />,
-    label: 'Location',
-    detail: 'HSR Layout, Bangalore, India',
-  },
+const icons = [
+  <GraduationCap className="w-5 h-5" />,
+  <Sparkles className="w-5 h-5" />,
+  <MapPin className="w-5 h-5" />,
 ]
 
 export default function About() {
@@ -27,19 +16,11 @@ export default function About() {
       <FadeIn>
         <SectionHeading label="About Me" />
         <div className="space-y-4 text-slate-300 text-sm leading-relaxed -mt-2">
-          <p>
-            I am a full-stack engineer driven by technical curiosity, hands-on experimentation, and systems thinking.
-            My work revolves around evaluating emerging technologies, building proof-of-concept prototypes, and engineering
-            scalable production architectures.
-          </p>
-          <p>
-            Rather than relying on theoretical assumptions, I believe in an empirical approach: write code, stress-test ideas,
-            measure outcomes, and document key architectural insights.
-          </p>
-          <p className="text-slate-400">
-            Whether collaborating closely with product teams to bootstrap an AI workflow or optimizing data-intensive ETL
-            infrastructure, I focus on velocity, maintainability, and high-impact engineering execution.
-          </p>
+          {aboutParagraphs.map((p, i) => (
+            <p key={p} className={i === aboutParagraphs.length - 1 ? 'text-slate-400' : undefined}>
+              {p}
+            </p>
+          ))}
         </div>
       </FadeIn>
 
@@ -54,7 +35,7 @@ export default function About() {
               {facts.map((f, i) => (
                 <li key={i} className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center mt-0.5 flex-shrink-0">
-                    {f.icon}
+                    {icons[i]}
                   </div>
                   <div>
                     <div className="font-semibold text-white text-sm">{f.label}</div>

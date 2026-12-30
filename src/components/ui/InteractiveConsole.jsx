@@ -211,7 +211,7 @@ export default function InteractiveConsole({ isOpen, onClose }) {
               </div>
               <div>
                 <span className="text-primary font-bold inline-block w-28">contact</span>
-                <span className="text-slate-300">Email, GitHub, LinkedIn, Telegram</span>
+                <span className="text-slate-300">Email, GitHub, LinkedIn</span>
               </div>
               <div>
                 <span className="text-primary font-bold inline-block w-28">blog</span>
@@ -520,17 +520,6 @@ export default function InteractiveConsole({ isOpen, onClose }) {
                   className="text-primary hover:text-white underline underline-offset-2 flex items-center gap-1"
                 >
                   linkedin.com/in/sibansal <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-slate-300">
-                <span className="text-slate-400">Telegram:</span>
-                <a
-                  href="https://t.me/sibansal"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-primary hover:text-white underline underline-offset-2 flex items-center gap-1"
-                >
-                  t.me/sibansal <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
               <div className="pt-2 border-t border-slate-800 text-xs text-slate-400 flex items-center gap-2">

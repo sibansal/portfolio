@@ -46,5 +46,4 @@ export const contact = {
   email: 'queries@sibansal.dev',
   github: 'https://github.com/sibansal',
   linkedin: 'https://linkedin.com/in/sibansal',
-  telegram: 'https://t.me/sibansal',
 }

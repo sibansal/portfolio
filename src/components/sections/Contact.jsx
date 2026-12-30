@@ -1,11 +1,10 @@
-import { Mail, Github, Linkedin, MapPin, Send } from 'lucide-react'
+import { Mail, Github, Linkedin, MapPin } from 'lucide-react'
 import FadeIn from '@/components/ui/FadeIn'
 import SectionHeading from '@/components/ui/SectionHeading'
 
 const socials = [
   { icon: <Github className="w-5 h-5" />, href: 'https://github.com/sibansal', label: 'GitHub' },
   { icon: <Linkedin className="w-5 h-5" />, href: 'https://linkedin.com/in/sibansal', label: 'LinkedIn' },
-  { icon: <Send className="w-5 h-5" />, href: 'https://t.me/sibansal', label: 'Telegram' },
 ]
 
 export default function Contact() {

@@ -35,7 +35,7 @@ const VIRTUAL_FILES = {
   ),
   'skills.txt': skillGroups.map(g => `[${g.title}] (${g.category}):\n  ${g.skills}`).join('\n\n'),
   'experience.log': experiences.map(e => `[${e.period}] ${e.role} @ ${e.company}\n  Focus: ${e.focus}\n  ${e.details}`).join('\n\n'),
-  'contact.sh': `#!/bin/bash\nEMAIL="queries@sibansal.dev"\nGITHUB="https://github.com/sibansal"\nLINKEDIN="https://linkedin.com/in/sibansal"\necho "Feel free to reach out!"`,
+  'contact.sh': `#!/bin/bash\nEMAIL="queries@sibansal.dev"\nGITHUB="https://github.com/sibansal"\nLINKEDIN="https://linkedin.com/in/sibansal"\nTWITTER="https://x.com/sibansal"\necho "Feel free to reach out!"`,
 }
 
 const QUICK_COMMANDS = [
@@ -211,7 +211,7 @@ export default function InteractiveConsole({ isOpen, onClose }) {
               </div>
               <div>
                 <span className="text-primary font-bold inline-block w-28">contact</span>
-                <span className="text-slate-300">Email, GitHub, LinkedIn</span>
+                <span className="text-slate-300">Email, GitHub, LinkedIn, X</span>
               </div>
               <div>
                 <span className="text-primary font-bold inline-block w-28">blog</span>
@@ -520,6 +520,17 @@ export default function InteractiveConsole({ isOpen, onClose }) {
                   className="text-primary hover:text-white underline underline-offset-2 flex items-center gap-1"
                 >
                   linkedin.com/in/sibansal <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-slate-300">
+                <span className="text-slate-400">X (Twitter):</span>
+                <a
+                  href="https://x.com/sibansal"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary hover:text-white underline underline-offset-2 flex items-center gap-1"
+                >
+                  x.com/sibansal <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
               <div className="pt-2 border-t border-slate-800 text-xs text-slate-400 flex items-center gap-2">

@@ -107,6 +107,7 @@ export const stops = [
       link(contact.email, `mailto:${contact.email}`),
       link('GitHub', contact.github),
       link('LinkedIn', contact.linkedin),
+      link('X (Twitter)', contact.twitter),
     ],
   },
 

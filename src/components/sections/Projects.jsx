@@ -4,7 +4,8 @@ import SectionHeading from '@/components/ui/SectionHeading'
 import Tag from '@/components/ui/Tag'
 import { projects } from '@/data/projects'
 import { track } from '@/game/track'
-import { ArrowUpRight, TrendingUp, Lock, ExternalLink, Github, ChevronDown, ChevronUp } from 'lucide-react'
+import { ArrowUpRight, TrendingUp, Lock, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react'
+import { GithubIcon } from '@/components/ui/BrandIcons'
 
 export default function Projects() {
   const [showAll, setShowAll] = useState(false)
@@ -102,7 +103,7 @@ export default function Projects() {
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-medium hover:border-primary hover:text-white transition-all shadow-sm"
                       >
-                        <Github className="w-3 h-3" />
+                        <GithubIcon className="w-3 h-3" />
                         GitHub
                       </a>
                     )}

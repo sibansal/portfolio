@@ -26,7 +26,7 @@ const zone = (id) => zones.find((z) => z.id === id)
 const at = (id, dx, dz) => ({ x: zone(id).x + dx, z: zone(id).z + dz })
 const link = (label, href) => (href ? { label, href } : null)
 
-const projectSpots = [[-18, 4], [-10, -3], [0, -7], [10, -3], [18, 4], [-8, 9], [8, 9]]
+const projectSpots = [[-18, 4], [-10, -3], [0, -7], [10, -3], [18, 4], [-8, 9], [8, 9], [0, -15]]
 
 export const stops = [
   {
